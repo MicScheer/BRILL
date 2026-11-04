@@ -1678,7 +1678,7 @@ c                  rn=rn/norm2(rn)
       subroutine u
       !allutil_break
       end
-*CMZ :          28/10/2026  17.56.51  by  Michael Scheer
+*CMZ :          04/11/2026  08.02.19  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -1741,7 +1741,7 @@ c      endif
       ebeam_u=ebeam
       gamma_u=ebeam_u/emassg1
 
-      if (ical.eq.0) then
+c      if (ical.eq.0) then
 
         mthreads_u=mthreads
 
@@ -1751,6 +1751,7 @@ c      endif
         endif
 
         if (modewave.eq.1) then
+          deallocate(electrons_u,stat=kalloerr)
           allocate(electrons_u(5*nelec))
         endif
 
@@ -1793,6 +1794,7 @@ c      endif
 
         nobsv_u=npiny_u*npinz_u
 c        if (ifieldprop_u.ne.0) then
+          deallocate(arad_u,stat=kalloerr)
           allocate(arad_u(6,nobsv_u*nepho_u))
 c        endif
 
@@ -1814,6 +1816,8 @@ c        if (ifieldprop_u.eq.0) then
 c          allocate(arad_u(6,nobsv_u*nepho_u))
 c        endif
 
+        deallocate(epho_u,obsv_u,specpow_u,stokes_u,pow_u,nrad_u,stat=kalloerr)
+
         allocate(epho_u(nepho),obsv_u(3,nobsv_u),
      &    specpow_u(nobsv_u),
      &    stokes_u(4,nobsv_u*nepho_u),pow_u(nobsv_u),nrad_u(nobsv_u+1))
@@ -1821,7 +1825,8 @@ c        endif
 
         !all util_break
         if (ihbunch_u.gt.0) then
-          allocate(fbunch_u(41,nelec_u/ihbunch_u*nepho_u),stat=kalloerr)
+          deallocate(fbunch_u,stat=kalloerr)
+          allocate(fbunch_u(41,(nelec_u/ihbunch_u+1)*nepho_u),stat=kalloerr)
           if (kalloerr.ne.0) then
               print*,'*** Error in urad_phase: Could not allocate fbunch_u(41,nelec_u/ihbunch_u*nepho_u)'
               print*,'*** Please check IHBUNCH ***'
@@ -1829,7 +1834,8 @@ c        endif
           endif
           fbunch_u=0.0d0
         else if (ihbunch_u.lt.0) then
-          allocate(fbunch_u(41,nobsv_u*nelec_u/(-ihbunch_u)*nepho_u),stat=kalloerr)
+          deallocate(fbunch_u,stat=kalloerr)
+          allocate(fbunch_u(41,(nobsv_u*nelec_u/(-ihbunch_u)+1)*nepho_u),stat=kalloerr)
           if (kalloerr.ne.0) then
             print*,'*** Error in urad_phase: Could not allocate fbunch_u(41,nobsv_u*nelec_u/(-ihbunch_u)*nepho_u)'
             print*,'*** Please check IHBUNCH ***'
@@ -1837,7 +1843,8 @@ c        endif
           endif
           fbunch_u=0.0d0
         endif
-      endif
+
+c      endif !ical
 
       stokes_u=0.0d0
       specpow_u=0.0d0
@@ -1972,9 +1979,9 @@ c      obsv_u=obsv_u*1000.0d0
 c      if (modewave.ne.0) call util_zeit_kommentar(6,'Leaving urad_phase')
       if (ktime.eq.1) call util_zeit_kommentar_delta(6,'Leaving urad_phase',0)
 
-      ical=1
+c      ical=1
       end
-*CMZ :          24/10/2026  15.05.14  by  Michael Scheer
+*CMZ :          03/11/2026  11.30.23  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.27.51  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  09.04.08  by  Michael Scheer
 *CMZ :  4.02/00 27/08/2025  14.45.47  by  Michael Scheer
@@ -2997,31 +3004,17 @@ c     &              ampn(3)
 
             if (modewave.lt.0.and.ifieldprop.eq.0.or.igenpho_u.gt.0) then
 
-              kmod=0
-
-              if (ielec.eq.1.or.modewave.lt.0) then
-                kmod=1
-              else
-                if (jhbunch.ne.0) then
-                  if(mod(ielec,iabs(jhbunch)).eq.0) then
-                    kmod=1
-                  endif
-                endif
-              endif
-
-              if (kmod.ne.0) then
-                if (npho(ith).le.mpho-8) then
-                  photons(npho(ith),ith)=frq(kfreq)
-                  photons(npho(ith)+1,ith)=obs(2)
-                  photons(npho(ith)+2,ith)=obs(3)
-                  photons(npho(ith)+3,ith)=rn(2)
-                  photons(npho(ith)+4,ith)=rn(3)
-                  photons(npho(ith)+5,ith)=wsstokes(1,iobfr)
-                  photons(npho(ith)+6,ith)=wsstokes(2,iobfr)
-                  photons(npho(ith)+7,ith)=wsstokes(3,iobfr)
-                  photons(npho(ith)+8,ith)=wsstokes(4,iobfr)
-                  npho(ith)=npho(ith)+9
-                endif
+              if (npho(ith).le.mpho-8) then
+                photons(npho(ith),ith)=frq(kfreq)
+                photons(npho(ith)+1,ith)=obs(2)
+                photons(npho(ith)+2,ith)=obs(3)
+                photons(npho(ith)+3,ith)=rn(2)
+                photons(npho(ith)+4,ith)=rn(3)
+                photons(npho(ith)+5,ith)=wsstokes(1,iobfr)
+                photons(npho(ith)+6,ith)=wsstokes(2,iobfr)
+                photons(npho(ith)+7,ith)=wsstokes(3,iobfr)
+                photons(npho(ith)+8,ith)=wsstokes(4,iobfr)
+                npho(ith)=npho(ith)+9
               endif
 
             endif
@@ -6424,7 +6417,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       ihbunch_u=ihbunch
 
       end
-*CMZ :          28/10/2026  09.50.30  by  Michael Scheer
+*CMZ :          04/11/2026  15.07.06  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -6473,25 +6466,31 @@ c            if(stokes_u(1,iobfr).gt.s0max(iepho)) s0max(iepho)=stokes_u(1,iobfr
 c          enddo
 c        enddo
 
+        iepho=0
         do l=1,ndimpho,9
-          if (nepho.gt.1) then
-            iepho=nint(photons_u(l)/depho)+1
-          else
-            iepho=1
-          endif
+c          if (nepho.gt.1) then
+c            iepho=nint((photons_u(l)-epho_u(1))/depho)+1
+            iepho=iepho+1
+            if (iepho.gt.nepho) iepho=1
+c          else
+c            iepho=1
+c          endif
           if (photons_u(l+5).gt.s0max(iepho)) then
             ks0max=l
             s0max(iepho)=photons_u(l+5)
           endif
         enddo
 
+        iepho=0
         nphothresh=0
         do l=1,ndimpho,9
-          if (nepho.gt.1) then
-            iepho=nint(photons_u(l)/depho)+1
-          else
-            iepho=1
-          endif
+c          if (nepho.gt.1) then
+c            iepho=nint(photons_u(l)/depho)+1
+c          else
+c            iepho=1
+c          endif
+            iepho=iepho+1
+            if (iepho.gt.nepho) iepho=1
           if (photons_u(l+5).ge.s0max(iepho)*s0thresh) then
             nphothresh=nphothresh+1
             s0sum(iepho)=s0sum(iepho)+photons_u(l+5)
@@ -6542,14 +6541,17 @@ c        print*,s0sum,s0meanprop
 
         k=1
         npho=0
+        iepho=0
         do l=1,ndimpho,9
           npho=npho+1
           k=l
-          if (nepho.gt.1) then
-            iepho=nint(photons_u(l)/depho)+1
-          else
-            iepho=1
-          endif
+c          if (nepho.gt.1) then
+c            iepho=nint(photons_u(l)/depho)+1
+c          else
+c            iepho=1
+c          endif
+            iepho=iepho+1
+            if (iepho.gt.nepho) iepho=1
           if (photons_u(l+5).lt.s0max(iepho)*s0thresh) then
             photons(k)=photons_u(k)
             photons(k+1:k+4)=photons_u(k+1:k+4)*1.0e3
@@ -6572,7 +6574,7 @@ c          call util_random(3,s0ran)
             iobs=(iy-1)*npinzprop_u+iz
             iobfr=iobs+(iepho-1)*nobsvprop_u
             dy=obsvyprop_u(iy)
-            dz=obsvyprop_u(iz)
+            dz=obsvzprop_u(iz)
             p=stokesprop_u(1,iobfr)
 c           if (s0ran(3)*s0maxprop(iepho).le.p) then
               photons(k)=photons_u(l)
@@ -6592,7 +6594,7 @@ c          enddo !while
           photons(k)=photons_u(k)
           photons(k+1:k+4)=photons_u(k+1:k+4)*1.0e3
           photons(k+5:k+8)=photons_u(k+5:k+8)/1.0e6
-     &      *s0fluxpin/s0fluxprop
+c     &      *s0fluxpin/s0fluxprop
           propweights(npho)=1.0
         enddo
       endif

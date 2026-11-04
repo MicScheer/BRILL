@@ -497,7 +497,7 @@ c-----------------------------------------------------------------------
       ihbunch_u=ihbunch
 
       end
-*CMZ :          31/10/2026  14.09.53  by  Michael Scheer
+*CMZ :          04/11/2026  15.07.06  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -654,7 +654,7 @@ c          call util_random(3,s0ran)
             iobs=(iy-1)*npinzprop_u+iz
             iobfr=iobs+(iepho-1)*nobsvprop_u
             dy=obsvyprop_u(iy)
-            dz=obsvyprop_u(iz)
+            dz=obsvzprop_u(iz)
             p=stokesprop_u(1,iobfr)
 c           if (s0ran(3)*s0maxprop(iepho).le.p) then
               photons(k)=photons_u(l)
@@ -674,7 +674,7 @@ c          enddo !while
           photons(k)=photons_u(k)
           photons(k+1:k+4)=photons_u(k+1:k+4)*1.0e3
           photons(k+5:k+8)=photons_u(k+5:k+8)/1.0e6
-     &      *s0fluxpin/s0fluxprop
+c     &      *s0fluxpin/s0fluxprop
           propweights(npho)=1.0
         enddo
       endif
@@ -682,7 +682,7 @@ c      print*,"npho:",npho
       !allutil_break
 
       end
-*CMZ :          24/10/2026  15.05.14  by  Michael Scheer
+*CMZ :          03/11/2026  11.30.23  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.27.51  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  09.04.08  by  Michael Scheer
 *CMZ :  4.02/00 27/08/2025  14.45.47  by  Michael Scheer
@@ -1812,31 +1812,17 @@ c     &              ampn(3)
 
             if (modewave.lt.0.and.ifieldprop.eq.0.or.igenpho_u.gt.0) then
 
-              kmod=0
-
-              if (ielec.eq.1.or.modewave.lt.0) then
-                kmod=1
-              else
-                if (jhbunch.ne.0) then
-                  if(mod(ielec,iabs(jhbunch)).eq.0) then
-                    kmod=1
-                  endif
-                endif
-              endif
-
-              if (kmod.ne.0) then
-                if (npho(ith).le.mpho-8) then
-                  photons(npho(ith),ith)=frq(kfreq)
-                  photons(npho(ith)+1,ith)=obs(2)
-                  photons(npho(ith)+2,ith)=obs(3)
-                  photons(npho(ith)+3,ith)=rn(2)
-                  photons(npho(ith)+4,ith)=rn(3)
-                  photons(npho(ith)+5,ith)=wsstokes(1,iobfr)
-                  photons(npho(ith)+6,ith)=wsstokes(2,iobfr)
-                  photons(npho(ith)+7,ith)=wsstokes(3,iobfr)
-                  photons(npho(ith)+8,ith)=wsstokes(4,iobfr)
-                  npho(ith)=npho(ith)+9
-                endif
+              if (npho(ith).le.mpho-8) then
+                photons(npho(ith),ith)=frq(kfreq)
+                photons(npho(ith)+1,ith)=obs(2)
+                photons(npho(ith)+2,ith)=obs(3)
+                photons(npho(ith)+3,ith)=rn(2)
+                photons(npho(ith)+4,ith)=rn(3)
+                photons(npho(ith)+5,ith)=wsstokes(1,iobfr)
+                photons(npho(ith)+6,ith)=wsstokes(2,iobfr)
+                photons(npho(ith)+7,ith)=wsstokes(3,iobfr)
+                photons(npho(ith)+8,ith)=wsstokes(4,iobfr)
+                npho(ith)=npho(ith)+9
               endif
 
             endif
