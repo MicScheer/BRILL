@@ -1,4 +1,4 @@
-*CMZ :          31/10/2026  11.43.57  by  Michael Scheer
+*CMZ :          17/11/2026  10.14.13  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.28.50  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  08.56.08  by  Michael Scheer
 *CMZ :  4.02/00 16/09/2025  09.13.49  by  Michael Scheer
@@ -163,6 +163,7 @@ c      call util_random_init(isize,iseed)
       kalloarad_u=0
       kalloepho_u=0
       kalloobsv_u=0
+      kalloobsvprop_u=0
       kalloaradprop_u=0
       kallostokes_u=0
       kallostokesprop_u=0
@@ -278,9 +279,9 @@ c      call util_random_init(isize,iseed)
       pincen=[pinx,piny,pinz]
 
       if (npinz.gt.1) then
-        zmin=pincen(3)-pinh/2.0d0
-        zmax=pincen(3)+pinh/2.0d0
-        dzpin=pinh/(npinz-1)
+        zmin=pincen(3)-pinw/2.0d0
+        zmax=pincen(3)+pinw/2.0d0
+        dzpin=pinw/(npinz-1)
       else
         zmin=pincen(3)
         zmax=pincen(3)
@@ -464,6 +465,9 @@ c      endif
       allocate(
      &  obsvzprop_u(npinzprop),obsvyprop_u(npinyprop),obsvprop_u(3,nobsvprop),
      &  aradprop_u(6,nobsvprop*nepho),stokesprop_u(4,nobsvprop*nepho))
+
+      kallostokesprop_u=nobsvprop*nepho
+      kalloobsvprop_u=nobsvprop
 
       aradprop_u=(0.0d0,0.0d0)
       stokesprop_u=0.0d0
@@ -765,7 +769,7 @@ c        open(newunit=lung,file='urad_phase.geo')
           allocate(photonssource(ndimpho))
           photonssource=0.0
 
-          allocate(propweights_u(npho),propweights(npho))
+          allocate(propweights_u(npho+1),propweights(npho+1))
           propweights=0.0
 
           mw=-2
@@ -1981,7 +1985,7 @@ c      if (modewave.ne.0) call util_zeit_kommentar(6,'Leaving urad_phase')
 
 c      ical=1
       end
-*CMZ :          03/11/2026  11.30.23  by  Michael Scheer
+*CMZ :          05/11/2026  15.39.13  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.27.51  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  09.04.08  by  Michael Scheer
 *CMZ :  4.02/00 27/08/2025  14.45.47  by  Michael Scheer
@@ -2320,6 +2324,15 @@ c     &    nelecampgenpho_u.ne.0
         iemit=1
       endif
 
+      if (modewave.eq.1.and.ibunch.eq.0) then
+        iemit=0
+        electrons_u(1)=y0-vy0/vx0*x0
+        electrons_u(2)=z0-vz0/vx0*x0
+        electrons_u(3)=vy0/vx0
+        electrons_u(4)=vz0/vx0
+        electrons_u(5)=0.0d0
+      endif
+
       if (nelec_u.ne.nelec) then
         print*,''
         print*,'--- Warning in urad_amprep: Nelec adjusted to multiple of number of threads:',nelec_u
@@ -2379,11 +2392,11 @@ c     &    nelecampgenpho_u.ne.0
                 endif
               endif
               if (kmod.ne.0) then
-                electrons_u(lele+1:lele+1)=yi-ypi*x0
-                electrons_u(lele+2:lele+2)=zi-zpi*x0
-                electrons_u(lele+3:lele+3)=ypi
-                electrons_u(lele+4:lele+4)=zpi
-                electrons_u(lele+5:lele+5)=dpp
+                electrons_u(lele+1)=yi-ypi*x0
+                electrons_u(lele+2)=zi-zpi*x0
+                electrons_u(lele+3)=ypi
+                electrons_u(lele+4)=zpi
+                electrons_u(lele+5)=dpp
                 lele=lele+5
               endif
             endif
@@ -6109,7 +6122,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
 
       !allutil_break
       end
-*CMZ :          29/10/2026  09.03.40  by  Michael Scheer
+*CMZ :          10/11/2026  09.57.24  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -6272,8 +6285,10 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       allocate(arad_u(6,nobsv_u*nepho_u))
       allocate(epho_u(nepho_u))
       allocate(obsv_u(3,nobsv_u))
+      kalloobsv_u=nobsv_u
       allocate(specpow_u(nobsv_u))
       allocate(stokes_u(4,nobsv_u*nepho_u))
+      kallostokes_u=nobsv_u*nepho_u
       allocate(pow_u(nobsv_u))
       allocate(nrad_u(nobsv_u+1))
       allocate(photons_u(9*npho))
@@ -6417,7 +6432,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       ihbunch_u=ihbunch
 
       end
-*CMZ :          04/11/2026  15.07.06  by  Michael Scheer
+*CMZ :          06/11/2026  10.30.46  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -6437,17 +6452,11 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       real*8 depho,s0sum(nepho),s0meanprop(nepho),s0maxprop(nepho),p,dy,dz,s0max(nepho),s0thresh,
      &  s0fluxprop,s0fluxpin
 
-      real :: photons(9*nphoin),propweights(nphoin)
+      real :: photons(9*nphoin),propweights(nphoin+1)
       real s0ran(3)
 
       integer :: nelec,ifieldprop,nepho,ndimpho,npho,nphoin,nphothresh,
      &  k,l,iy,iz,iepho,iobfr,iobs,kcount,maxcount=100000,ks0max
-
-      if (nepho.gt.1) then
-        depho=epho_u(2)-epho_u(1)
-      else
-        depho=0.0d0
-      endif
 
       npho=0
       propweights=0.0
@@ -6459,22 +6468,10 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
         s0maxprop=0.0d0
         s0max=0.0d0
 
-c        do iobs=1,nobsv_u
-c          do iepho=1,nepho_u
-c            iobfr=iobs+(iepho-1)*nobsv_u
-c            if(stokes_u(1,iobfr).gt.s0max(iepho)) s0max(iepho)=stokes_u(1,iobfr)
-c          enddo
-c        enddo
-
         iepho=0
         do l=1,ndimpho,9
-c          if (nepho.gt.1) then
-c            iepho=nint((photons_u(l)-epho_u(1))/depho)+1
             iepho=iepho+1
             if (iepho.gt.nepho) iepho=1
-c          else
-c            iepho=1
-c          endif
           if (photons_u(l+5).gt.s0max(iepho)) then
             ks0max=l
             s0max(iepho)=photons_u(l+5)
@@ -6484,20 +6481,13 @@ c          endif
         iepho=0
         nphothresh=0
         do l=1,ndimpho,9
-c          if (nepho.gt.1) then
-c            iepho=nint(photons_u(l)/depho)+1
-c          else
-c            iepho=1
-c          endif
-            iepho=iepho+1
-            if (iepho.gt.nepho) iepho=1
+          iepho=iepho+1
+          if (iepho.gt.nepho) iepho=1
           if (photons_u(l+5).ge.s0max(iepho)*s0thresh) then
             nphothresh=nphothresh+1
             s0sum(iepho)=s0sum(iepho)+photons_u(l+5)
           endif
         enddo
-
-c        print*,ks0max,photons_u(ks0max+5)
 
         do iobs=1,nobsv_u
           iepho=nepho/2+1
@@ -6520,8 +6510,6 @@ c        print*,ks0max,photons_u(ks0max+5)
         s0fluxpin=s0fluxpin/nobsv_u*pinw_u*pinh_u
         s0fluxprop=s0meanprop(nepho/2+1)*pinwprop_u/1000.0d0*pinhprop_u/1000.0d0
 
-c        stokesprop_u=stokesprop_u/s0fluxprop*s0fluxpin
-
         do iobs=1,nobsvprop_u
           do iepho=1,nepho_u
             iobfr=iobs+(iepho-1)*nobsvprop_u
@@ -6532,26 +6520,14 @@ c        stokesprop_u=stokesprop_u/s0fluxprop*s0fluxpin
 
         s0meanprop=s0meanprop/nobsvprop_u
 
-c        if (ifieldprop.ne.0) then
-c          print*,s0fluxpin,s0fluxprop,s0fluxpin/s0fluxprop
-c        endif
-
-c        print*,s0max,s0maxprop
-c        print*,s0sum,s0meanprop
-
         k=1
         npho=0
         iepho=0
         do l=1,ndimpho,9
           npho=npho+1
           k=l
-c          if (nepho.gt.1) then
-c            iepho=nint(photons_u(l)/depho)+1
-c          else
-c            iepho=1
-c          endif
-            iepho=iepho+1
-            if (iepho.gt.nepho) iepho=1
+          iepho=iepho+1
+          if (iepho.gt.nepho) iepho=1
           if (photons_u(l+5).lt.s0max(iepho)*s0thresh) then
             photons(k)=photons_u(k)
             photons(k+1:k+4)=photons_u(k+1:k+4)*1.0e3
@@ -6559,33 +6535,20 @@ c          endif
      &        *s0fluxpin/s0fluxprop
             cycle
           endif
-c          kcount=0
-c          do while (.true.)
-c            kcount=kcount+1
-c            if(kcount.gt.maxcount) then
-c              print*,"*** Warning in urad_source_folded_photons: More than 100000 tries to randomize photon exceeded"
-c              print*,"*** Skipping photon"
-c              exit
-c            endif
-c          call util_random(3,s0ran)
-            call util_random(2,s0ran)
-            iz=int(s0ran(1)*npinzprop_u)+1
-            iy=int(s0ran(2)*npinyprop_u)+1
-            iobs=(iy-1)*npinzprop_u+iz
-            iobfr=iobs+(iepho-1)*nobsvprop_u
-            dy=obsvyprop_u(iy)
-            dz=obsvzprop_u(iz)
-            p=stokesprop_u(1,iobfr)
-c           if (s0ran(3)*s0maxprop(iepho).le.p) then
-              photons(k)=photons_u(l)
-              photons(k+1)=(photons_u(l+1)+dy)*1.0e3
-              photons(k+2)=(photons_u(l+2)+dz)*1.0e3
-              photons(k+3:k+4)=photons_u(l+3:l+4)*1.0e3
-              photons(k+5:k+8)=photons_u(l+5:l+8)/1.0e6
-              propweights(npho)=p/s0meanprop(iepho)
-c              exit
-c            endif
-c          enddo !while
+          call util_random(2,s0ran)
+          iz=int(s0ran(1)*npinzprop_u)+1
+          iy=int(s0ran(2)*npinyprop_u)+1
+          iobs=(iy-1)*npinzprop_u+iz
+          iobfr=iobs+(iepho-1)*nobsvprop_u
+          dy=obsvyprop_u(iy)
+          dz=obsvzprop_u(iz)
+          p=stokesprop_u(1,iobfr)
+          photons(k)=photons_u(l)
+          photons(k+1)=(photons_u(l+1)+dy)*1.0e3
+          photons(k+2)=(photons_u(l+2)+dz)*1.0e3
+          photons(k+3:k+4)=photons_u(l+3:l+4)*1.0e3
+          photons(k+5:k+8)=photons_u(l+5:l+8)/1.0e6
+          propweights(npho)=p/s0meanprop(iepho)
         enddo
       else
         propweights_u=1.0
@@ -6594,12 +6557,9 @@ c          enddo !while
           photons(k)=photons_u(k)
           photons(k+1:k+4)=photons_u(k+1:k+4)*1.0e3
           photons(k+5:k+8)=photons_u(k+5:k+8)/1.0e6
-c     &      *s0fluxpin/s0fluxprop
           propweights(npho)=1.0
         enddo
       endif
-c      print*,"npho:",npho
-      !allutil_break
 
       end
 *CMZ :  4.01/04 17/11/2023  11.59.33  by  Michael Scheer
