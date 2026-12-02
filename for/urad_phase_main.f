@@ -1,4 +1,4 @@
-*CMZ :          17/11/2026  10.14.13  by  Michael Scheer
+*CMZ :          21/11/2026  08.22.46  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.28.50  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  08.56.08  by  Michael Scheer
 *CMZ :  4.02/00 16/09/2025  09.13.49  by  Michael Scheer
@@ -265,7 +265,7 @@ c      call util_random_init(isize,iseed)
         iwigcheck=0
       endif
 
-      !all util_break
+      !allutil_break
 
       npiny=(max(3,npiny)/2)*2+1
       npinz=(max(3,npinz)/2)*2+1
@@ -535,7 +535,7 @@ c      endif
 c     &      esourzypol(2,nz,ny,nepho,nefold))
       endif
 
-      !all util_break
+      !allutil_break
 
       allocate(thez(ntz),they(nty),
      &  fdwig(nz,ny),fdwigtzty(ntz,nty),
@@ -617,7 +617,7 @@ c     &      esourzypol(2,nz,ny,nepho,nefold))
       ifieldprop_u=ifieldprop
       modepin_u=modepin
 
-      !all util_break
+      !allutil_break
 
       if (ifieldprop.ne.0) then
         nywig=npinyprop
@@ -651,7 +651,7 @@ c      endif
         call util_random_set_seed(irnsize,irnseed)
       endif
 
-      !all util_break
+      !allutil_break
 
       modebunch_u=modebunch
 
@@ -799,7 +799,7 @@ c        open(newunit=lung,file='urad_phase.geo')
 
           modewave=modewave_u
 
-          !allutil_break
+          callutil_break
 
         else
 
@@ -884,7 +884,7 @@ c          open(newunit=lunbun,file='urad_phase.bun',access='append')
           stokese(:,:,iefold)=stokes_u(:,:)
         endif
 
-        !all util_break
+        !allutil_break
 
 c          print*,"S0_max:",sngl(maxval(stokes_u))
 
@@ -1481,7 +1481,7 @@ c                  rn=rn/norm2(rn)
 
       endif !nefold
 
-      !all util_break
+      !allutil_break
 
       if (iwigner.gt.-5.and.iwigner.ne.0) then
 
@@ -1532,7 +1532,7 @@ c                  rn=rn/norm2(rn)
           npola(5)=1
         endif
 
-        !all util_break
+        !allutil_break
 
         do kpola=kpola1,kpola2
 
@@ -1675,7 +1675,7 @@ c                  rn=rn/norm2(rn)
 
       endif !iwigner
 
-      !all util_break
+      !allutil_break
 
       end
 
@@ -1985,7 +1985,7 @@ c      if (modewave.ne.0) call util_zeit_kommentar(6,'Leaving urad_phase')
 
 c      ical=1
       end
-*CMZ :          05/11/2026  15.39.13  by  Michael Scheer
+*CMZ :          21/11/2026  08.29.51  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.27.51  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  09.04.08  by  Michael Scheer
 *CMZ :  4.02/00 27/08/2025  14.45.47  by  Michael Scheer
@@ -2119,6 +2119,7 @@ c      endif
 
       ihbunch=ihbunch_u
       mthreads=mthreads_u
+      !allutil_break
 
       if (abs(modepin_u).eq.1) then
         if (modepin_u.eq.1) then
@@ -3051,7 +3052,8 @@ c              print*,jhbunch,ith,ilo,ielec
 c            endif
 c          endif
 
-            if (jhbunch.ne.0.and.modewave.eq.0) then
+c            if (jhbunch.ne.0.and.modewave.eq.0) then
+            if (jhbunch.ne.0) then
               if (
      &            ((iamppin.eq.3.or.kobsv.eq.icbrill).and.jhbunch.gt.0.and.
      &            mod(ielec,jhbunch).eq.0) .or.
@@ -6122,7 +6124,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
 
       !allutil_break
       end
-*CMZ :          10/11/2026  09.57.24  by  Michael Scheer
+*CMZ :          01/12/2026  15.23.03  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -6186,6 +6188,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       real*8 :: SPECNOR_SI = 5.0007272079722076d+39
 
       moderan=1
+      icluster_u=0
 
       igenpho_u=igenpho
 
@@ -6281,6 +6284,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       deallocate(nrad_u,stat=ierr)
       deallocate(photons_u,stat=ierr)
       deallocate(electrons_u,stat=ierr)
+      deallocate(fbunch_u,stat=ierr)
 
       allocate(arad_u(6,nobsv_u*nepho_u))
       allocate(epho_u(nepho_u))
@@ -6293,6 +6297,9 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       allocate(nrad_u(nobsv_u+1))
       allocate(photons_u(9*npho))
       allocate(electrons_u(5*nelec_u))
+      if (ihbunch_u.gt.0) then
+        allocate(fbunch_u(41,(nelec_u/ihbunch_u+1)*nepho_u))
+      endif
 
       photons_u=0.0
       arad_u=(0.0d,0.0d0)
@@ -6432,7 +6439,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
       ihbunch_u=ihbunch
 
       end
-*CMZ :          06/11/2026  10.30.46  by  Michael Scheer
+*CMZ :          29/11/2026  08.58.03  by  Michael Scheer
 *CMZ :  4.03/00 08/09/2026  12.41.50  by  Michael Scheer
 *CMZ :  4.02/01 31/08/2026  07.37.54  by  Michael Scheer
 *CMZ :  4.02/00 13/09/2025  10.16.17  by  Michael Scheer
@@ -6453,7 +6460,7 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
      &  s0fluxprop,s0fluxpin
 
       real :: photons(9*nphoin),propweights(nphoin+1)
-      real s0ran(3)
+      real s0ran(3),eold
 
       integer :: nelec,ifieldprop,nepho,ndimpho,npho,nphoin,nphothresh,
      &  k,l,iy,iz,iepho,iobfr,iobs,kcount,maxcount=100000,ks0max
@@ -6469,9 +6476,11 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
         s0max=0.0d0
 
         iepho=0
+        eold=0.0
         do l=1,ndimpho,9
-            iepho=iepho+1
-            if (iepho.gt.nepho) iepho=1
+          if (photons_u(l).ne.eold) iepho=iepho+1
+          if (iepho.gt.nepho) iepho=1
+          eold=photons_u(l)
           if (photons_u(l+5).gt.s0max(iepho)) then
             ks0max=l
             s0max(iepho)=photons_u(l+5)
@@ -6480,22 +6489,29 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
 
         iepho=0
         nphothresh=0
+        eold=0.0
         do l=1,ndimpho,9
-          iepho=iepho+1
+          if (photons_u(l).ne.eold) iepho=iepho+1
           if (iepho.gt.nepho) iepho=1
+          eold=photons_u(l)
           if (photons_u(l+5).ge.s0max(iepho)*s0thresh) then
             nphothresh=nphothresh+1
-            s0sum(iepho)=s0sum(iepho)+photons_u(l+5)
+c            s0sum(iepho)=s0sum(iepho)+photons_u(l+5)
           endif
+          s0sum(iepho)=s0sum(iepho)+photons_u(l+5)
         enddo
 
-        do iobs=1,nobsv_u
-          iepho=nepho/2+1
-          iobfr=iobs+(iepho-1)*nobsv_u
-          if (nrad_u(iobs).ne.0) then
-            s0fluxpin=s0fluxpin+stokes_u(1,iobfr)/nrad_u(iobs)
-          endif
-        enddo
+        if (icluster_u.ne.3) then
+          do iobs=1,nobsv_u
+            iepho=nepho/2+1
+            iobfr=iobs+(iepho-1)*nobsv_u
+            if (nrad_u(iobs).ne.0) then
+              s0fluxpin=s0fluxpin+stokes_u(1,iobfr)/nrad_u(iobs)
+            endif
+          enddo
+        else
+          s0fluxpin=s0sum(iepho)
+        endif
 
         do iobs=1,nobsvprop_u
           do iepho=1,nepho_u
@@ -6520,14 +6536,20 @@ c                photons(ngam)=(erx**2+eix**2+ery**2+eiy**2+erz**2+eiz**2)*specn
 
         s0meanprop=s0meanprop/nobsvprop_u
 
+c        do iepho=1,nepho
+c          print*,iepho,s0meanprop(iepho)
+c        enddo
+
         k=1
         npho=0
         iepho=0
+        eold=0.0
         do l=1,ndimpho,9
           npho=npho+1
           k=l
-          iepho=iepho+1
+          if (photons_u(l).ne.eold) iepho=iepho+1
           if (iepho.gt.nepho) iepho=1
+          eold=photons_u(l)
           if (photons_u(l+5).lt.s0max(iepho)*s0thresh) then
             photons(k)=photons_u(k)
             photons(k+1:k+4)=photons_u(k+1:k+4)*1.0e3

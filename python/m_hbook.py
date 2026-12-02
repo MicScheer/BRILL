@@ -1123,8 +1123,8 @@ NVarlisLast = ''
 NSelectLast = ''
 NWeightLast = 'none'
 
-NxHbook2 = 101
-NyHbook2 = 101
+NxHbook2 = 255
+NyHbook2 = 255
 
 Tfig = None
 Figman = None
@@ -10067,7 +10067,6 @@ def hbook2(idh=-1, tit='Histogram2D',
 
 
   #print("Break in hbook2")
-  #reakpoint()
 
   if type(idh) == int and idh <0:
     print("hbook2(idh=-1, tit='Histogram2D', nx=10, xmin=0., xmax=1., ny=10, ymin=0., ymax=1.0, overwrite=False)")
@@ -10092,12 +10091,17 @@ def hbook2(idh=-1, tit='Histogram2D',
 
   global NxHbook2, NyHbook2
 
-  if NxHbook2 < 1: NxHbook2 = 101
-  if NyHbook2 < 1: NyHbook2 = 101
+  if NxHbook2 < 1: NxHbook2 = 255
+  if NyHbook2 < 1: NyHbook2 = 255
+
+  #reakpoint()
+
+  nxo = nx
+  nyo = ny
 
   if nx > NxHbook2:
     print("\n*** Warning in hbook2: Number of x-channels too high, will set it to " + str(NxHbook2) +  " ***")
-    print("*** Use sethbook2nx() to change this limit ***")
+    print("*** Use setnxhbook2() to change this limit ***")
     nx = NxHbook2
   #endif
 
@@ -10108,8 +10112,6 @@ def hbook2(idh=-1, tit='Histogram2D',
     dx = (xmax-xmin)
     x = np.array([(xmin+xmax)/2.])
   else:
-#    dx = (xmax-xmin)/(nx-1)
-#    x = np.linspace(xmin,xmax,nx)
     dx = (xmax-xmin)/nx
     x = np.linspace(xmin,xmax,nx+1)
     x = x[:-1] + dx/2.
@@ -10118,14 +10120,14 @@ def hbook2(idh=-1, tit='Histogram2D',
   ix = np.arange(1,nx+1)
 
   try:
-    if NyHbook2 < 1: NyHbook2 = 101
+    if NyHbook2 < 1: NyHbook2 = 251
   except:
-    NyHbook2 = 101
+    NyHbook2 = 251
   #endtry
 
   if ny > NyHbook2:
     print("\n*** Warning in hbook2: Number of y-channels too high, will set it to " + str(NyHbook2) +  " ***")
-    print("*** Use sethbook2ny() to change this limit ***")
+    print("*** Use setnyhbook2() to change this limit ***")
     ny = NyHbook2
   #endif
 
@@ -10136,9 +10138,7 @@ def hbook2(idh=-1, tit='Histogram2D',
     dy = (ymax-ymin)
     y = np.array([(ymin+ymax)/2.])
   else:
-#    dy = (ymax-ymin)/(ny-1)
-#    y = np.linspace(ymin,ymax,ny)
-    dy = (ymax-ymin)/(ny)
+    dy = (ymax-ymin)/ny
     y = np.linspace(ymin,ymax,ny+1)
     y = y[:-1] + dy/2.
   #endif ny <= 0:
@@ -20832,6 +20832,42 @@ color='default',isort=0):
     cmap, hist,color,isort)
 #enddef
 
+def nprofsg(nt='?',varlis='',select='',weights='',plopt='sameprof', legend='',
+scalex=1., scaley=1., scalez=1., scalet=1., cmap='', hist='HnPlot',
+color='g',isort=0):
+    plotoptions(plopt)
+    if not Isame and hexist(hist): hdelete(hist)
+    nplot(nt,varlis,select,weights,plopt, legend,scalex, scaley, scalez, scalet,
+    cmap, hist,color,isort)
+#enddef
+
+def nprofsb(nt='?',varlis='',select='',weights='',plopt='sameprof', legend='',
+scalex=1., scaley=1., scalez=1., scalet=1., cmap='', hist='HnPlot',
+color='b',isort=0):
+    plotoptions(plopt)
+    if not Isame and hexist(hist): hdelete(hist)
+    nplot(nt,varlis,select,weights,plopt, legend,scalex, scaley, scalez, scalet,
+    cmap, hist,color,isort)
+#enddef
+
+def nprofsm(nt='?',varlis='',select='',weights='',plopt='sameprof', legend='',
+scalex=1., scaley=1., scalez=1., scalet=1., cmap='', hist='HnPlot',
+color='m',isort=0):
+    plotoptions(plopt)
+    if not Isame and hexist(hist): hdelete(hist)
+    nplot(nt,varlis,select,weights,plopt, legend,scalex, scaley, scalez, scalet,
+    cmap, hist,color,isort)
+#enddef
+
+def nprofsc(nt='?',varlis='',select='',weights='',plopt='sameprof', legend='',
+scalex=1., scaley=1., scalez=1., scalet=1., cmap='', hist='HnPlot',
+color='c',isort=0):
+    plotoptions(plopt)
+    if not Isame and hexist(hist): hdelete(hist)
+    nplot(nt,varlis,select,weights,plopt, legend,scalex, scaley, scalez, scalet,
+    cmap, hist,color,isort)
+#enddef
+
 def nnplot(nt='?',varlis='',select='',weights='',plopt='', legend='',
           scalex=1., scaley=1., scalez=1., scalet=1., cmap='', hist='HnPlot',
          color='default',isort=0):
@@ -27609,6 +27645,11 @@ myst = mystat
 
 setstat = optstat
 setnstat = optnstat
+
+nprofgs = nprofsg
+nprofbs = nprofsb
+nprofms = nprofsm
+nprofcs = nprofsc
 #end of aliases in m_hbook
 
 #end of m_hbook

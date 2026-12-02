@@ -4764,6 +4764,7 @@ def _pPhot(key='PhzyS0',select=''):
 
   colorbarpad = getcolorbarpad()
 
+  #reakpoint()
   kplane = 0
 
   if keyu == 'PHS0' or keyu == 'PHS1' or keyu == 'PHS2' or keyu == 'PHS3':
@@ -4929,7 +4930,7 @@ def _pPhot(key='PhzyS0',select=''):
 
     ytit = 'N' + TeX_gamma + '/s/0.1' + ' %BW/mm$^{2}$/' + str(int(Curr*1000.+0.5)) + "mA"
     nprof(namppho,'z',sel,stok)
-    txyz("Profile of S0 in source plane",'z [mm]',ytit)
+    txyz("Profile of S0 in observation plane",'z [mm]',ytit)
 
   elif kplane == 9:
 
@@ -4941,7 +4942,7 @@ def _pPhot(key='PhzyS0',select=''):
 
     nprof(namppho,'y',sel,stok)
     ytit = 'N' + TeX_gamma + '/s/0.1' + ' %BW/mm$^{2}$/' + str(int(Curr*1000.+0.5)) + "mA"
-    txyz("Profile of S0 in source plane",'y [mm]',ytit)
+    txyz("Profile of S0 in observation plane",'y [mm]',ytit)
 
   elif kplane == 2:
 
@@ -7930,6 +7931,7 @@ NMBrill += 1
 MBrill.add_cascade(label='Plot', menu=mPlot)
 ##########
 
+#reakpoint()
 mPlot.add_command(label='Brilliance', command=_pbrill)
 mPlot.add_command(label='Flux-density', command=_pfluxden)
 mPlot.add_command(label='Flux', command=_pflux)

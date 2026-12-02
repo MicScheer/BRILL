@@ -1,4 +1,4 @@
-*CMZ :          29/10/2026  09.52.31  by  Michael Scheer
+*CMZ :          02/12/2026  10.27.38  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.28.50  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  08.56.08  by  Michael Scheer
 *CMZ :  4.02/00 16/09/2025  09.13.49  by  Michael Scheer
@@ -108,24 +108,24 @@ c      common/wc/w
 
       integer ::
 
-     &  Nelec=1 000 000        !Nelec
+     &  Nelec=100 000           !Nelec
      &  ,  Noranone=1         !No random change for first e-
 
      &  ,  Nharm=1            !Number of harmonic Harm referes to, overwrites Beffv and Beffh
 
-     &  ,  NpinY=101           !Number of vert. points
-     &  ,  NpinZ=101           !Number of hori. points
+     &  ,  NpinY=101          !Number of vert. points
+     &  ,  NpinZ=101          !Number of hori. points
      &  ,  Modepin=1          !Monte-Carlo mode [0,1]
 
      &  ,  Nper=100           !Number of periods
 
-     &  ,  Nepho=1            !Number of Photon Energies
+     &  ,  Nepho=11           !Number of Photon Energies
      &  ,  Modeph=0           !Mode for phase-error
 
      &  ,  IFieldProp=1       !Propagate radiation field back to origin and add to photon distribution
 
-     &  ,  NpinYprop=101       !   Number of vert. points in Plane
-     &  ,  NpinZprop=101       !   Number of hori. points in Plane
+     &  ,  NpinYprop=201      !   Number of vert. points in Plane
+     &  ,  NpinZprop=201      !   Number of hori. points in Plane
 
       real, dimension (:), allocatable ::  photons,propweights
 
@@ -241,7 +241,7 @@ c-----------------------------------------------------------------------
       ndimpho=9*npho
 
       allocate(photons(ndimpho))
-      allocate(propweights(npho))
+      allocate(propweights(npho+1))
 
       call urad_get_photons(
      &  nelec,noranone,
