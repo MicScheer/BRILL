@@ -1,4 +1,4 @@
-*CMZ :          03/12/2026  21.07.02  by  Michael Scheer
+*CMZ :          04/12/2026  18.41.12  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.28.50  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  08.56.08  by  Michael Scheer
 *CMZ :  4.02/00 16/09/2025  09.13.49  by  Michael Scheer
@@ -121,7 +121,7 @@
      &  modewave=0,isto,nlpoi=0,nobsvprop,npinyprop,npinzprop,iywig,izwig,iypin,izpin,
      &  iwigner,iwignofile,iwigcheck,jz,jy,ic,iobsv,iobfr,nobsv,modepinnam,
      &  ispline=1,nz,ny,ntz,nty,itz,ity,ianalytic,kpola,kpol,idone,iesourext,
-     &  mz,my,mtz,mty,nzl,nzh,nyl,nyh,kepho,kpola1,kpola2,
+     &  mz,my,mtz,mty,nzl,nzh,nyl,nyh,kepho,kpola1,kpola2,nhit,
      &  ianalytico,ierr,izobs,iyobs,lunwige,lunwig,lunpin,kwigpho,nzyprop,lunapho,lunaele,nefoldo,
      &  iwighor,iwigver,nwigcenhit,nwigincut,nosplineefold,iefold,nefold,icbrill,icbrillprop,
      &  igenpho,nelecampgenpho,iphasespace,igenphonofile,npho,ngam,ith,moderan,npola(5),nthreads,lele,lp,mw
@@ -714,6 +714,7 @@ c      endif
      &  'BxRe BxIm ByRe ByIm BzRe BzIm nx ny nz g whit'
       write(lunfld,'(a)') trim(comlin)
 c        open(newunit=lung,file='urad_phase.geo')
+
       open(newunit=lunflx,file='urad_phase.flx')
       comlin='* urad_phase.flx'
       write(lunflx,'(a)') trim(comlin)
@@ -799,7 +800,7 @@ c        open(newunit=lung,file='urad_phase.geo')
 
           modewave=modewave_u
 
-          callutil_break
+          !allutil_break
 
         else
 
@@ -1041,6 +1042,8 @@ c          print*,"S0_prop_max:",sngl(maxval(stokesprop_u))
         endif !ifieldprop
 
         !allu
+        callutil_break
+
         do iepho=1,nepho
 
           if (modepin.eq.0.and.npinz_u.ge.3.and.npiny_u.ge.3) then
@@ -1068,26 +1071,34 @@ c              stosum=stokes_u(1:4,iobph)
 
             stosum=0.0d0
             stm=0.0d0
+            nhit=0
             do iobs=1,nobsv_u
               iobph=iobs+nobsv_u*(iepho-1)
               !print*,iobs,iepho,iobph,stokes_u(1:4,iobph)
               if (nrad_u(iobs).gt.0) then
                 stosum(1:4)=stosum(1:4)+stokes_u(1:4,iobph)*pinw*pinh/nrad_u(iobs)
                 stm(5:8)=stm(5:8)+(stokes_u(1:4,iobph)*pinw*pinh/nrad_u(iobs))**2
+                nhit=nhit+1
               endif
             enddo
+c            print*,"nhit:",nhit
 
             !allu
 c              stm(1:4)=(stosum(1:4)/nelec_u)**2
 c              stm(5:8)=stm(5:8)/nelec_u
 c              stm(1:4)=sqrt(stm(5:8)-stm(1:4))
-            stm(1:4)=(stosum(1:4)/nobsv)**2
-            stm(5:8)=stm(5:8)/nobsv
+
+c            stm(1:4)=(stosum(1:4)/nobsv)**2
+c            stm(5:8)=stm(5:8)/nobsv
+            stm(1:4)=(stosum(1:4)/nhit)**2
+            stm(5:8)=stm(5:8)/nhit
+
             stm(1:4)=sqrt(stm(5:8)-stm(1:4))
 
             write(lunflx,*)iepho,iefold,epho_u(iepho),buffe(iefold),
 c     &          stosum(1:4)*pinw*pinh/nelec_u,stm(1:4)/sqrt(dble(nelec_u)),
-     &        stosum(1:4)/nobsv,stm(1:4)/sqrt(dble(nobsv)),
+c     &        stosum(1:4)/nobsv,stm(1:4)/sqrt(dble(nobsv)),
+     &        stosum(1:4)/nhit,stm(1:4)/sqrt(dble(nhit)),
      &        g(iefold)
 
           else
@@ -1124,7 +1135,7 @@ c     &          stosum(1:4)*pinw*pinh/nelec_u,stm(1:4)/sqrt(dble(nelec_u)),
 c            comlin='* iGam iEle iEgam iEfold Ebeam g Egam x y z yp zp S0 S1 S2 S3 Weight'
           comlin='* Egam x y z yp zp S0 S1 S2 S3 Weight'
           write(lunapho,'(a)') trim(comlin)
-          callutil_break
+          !allutil_break
 c            l=1
 c            lele=1
 c            lp=max(1,iabs(ihbunch))
@@ -1150,7 +1161,7 @@ c     &          photons_u(l+5:l+8)/1.0e6*propweights(npho)
 
           enddo
 
-          callutil_break
+          !allutil_break
           if (electrons_u(1).ne.-9999.) then
 
             open(newunit=lunaele,file='ampgenpho.elc')
