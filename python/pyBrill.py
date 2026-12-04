@@ -750,6 +750,8 @@ def _combomod3d(ev):
 
 global nsto,nflx,nfld,nbun,nfdp,nwig,nwge,Modepin
 global namppho,nampele
+global Trace
+Trace = 0
 
 def _saveplot(prefix='pyBrill_plot_'):
   global Nhead,NLast,NVarlisLast, NSelectLast,NWeightLast
@@ -3959,6 +3961,9 @@ def _pFdProp(key='s0'):
   global LastPlot; LastPlot = ['FdProp',key]
   global nfdp
 
+  global Trace
+  if Trace: print("_pFdProp, key:",key)
+
   #reakpoint()
 
   if Dsetup['IFieldProp'][1] == 0 and Dsetup['iGenPho'][1] == 0:
@@ -3967,13 +3972,37 @@ def _pFdProp(key='s0'):
     return
   #endif
 
-#  if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0) \
-  if Calculated_Spec == False  \
-  or nexist("nfdp") == 0: _calc_spec()
+
+  if Calculated_Spec == False or nexist("nfdp") == 0: iDoit = 1
+  else: iDoit = 0
+
+  if iGenPho:
+    if nexist("namppho") == 0:
+      iDoit = 1
+    #endif
+  else:
+    if nexist("nbun") == 0:
+      iDoit = 1
+    #endif
+  #endif
+
+  if iDoit: _calc_spec()
 
   if nexist("nfdp") == 0:
     print("*** Ntuple nfld not existing ***")
     return
+
+  if iGenPho:
+    if nexist("namppho") == 0:
+      print("*** Ntuple namppho not existing ***")
+      return
+    #endif
+  else:
+    if nexist("nbun") == 0:
+      print("*** Ntuple nbun not existing ***")
+      return
+    #endif
+  #endif
 
   spinx = str(Dsetup['PinXprop'][1] / 1000) + 'm'
 
@@ -4037,24 +4066,24 @@ def _pFdProp(key='s0'):
     if plopt == 'surf' or plopt == 'boxes' or plopt == 'inter':
       hnam = 'HpinProp_' + keyu
       hbook2(hnam,htit,NpinZprop,zmin,zmax,NpinYprop,ymin,ymax,overwrite=1)
-      #      if Modepin != 0:
-      #        nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-      #      else:
-      nproj2(nfdp,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-#      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      else:
+        nproj2(nfdp,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      #endif
       hplave(hnam,plopt)
     elif plopt == 'scat3d':
-#      if Modepin != 0:
-#        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
-#      else:
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
+      else:
         nplot(nfdp,"z:y:"+keyl+":"+keyl,selgam)
-#      #endif
+      #endif
     else:
-#      if Modepin != 0:
-#        nplot(nbun,"z:y",selgam,keyl)
-#      else:
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y",selgam,keyl)
+      else:
         nplot(nfdp,"z:y",selgam,keyl)
-#      #endif
+      #endif
     #endif
 
     tunit = 'N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA"
@@ -4094,11 +4123,11 @@ def _pFdProp(key='s0'):
 
     htit = 'Vertical Cut at x = ' + spinx + ' of S$_' + keyu[-1] + '$'
 
-    #    if Modepin != 0:
-    #      nprof(nbun,"z:" + keyl[2:],selgam)
-    #    else:
-    npl(nfdp,"y:" + keyl[2:],selgam + ' and z==0',plopt='line')
-    #    #endif
+    if Modepin != 0 and iGenPho == 0:
+      nprof(nbun,"z:" + keyl[2:],selgam)
+    else:
+      npl(nfdp,"y:" + keyl[2:],selgam + ' and z==0',plopt='line')
+    #endif
 
     tunit = 'N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA"
     txyz(htit + " for E$_{\\gamma}$  = " + pg5(Esel) + " eV","y [mm]",tunit)
@@ -4107,15 +4136,14 @@ def _pFdProp(key='s0'):
 
     htit = 'Horizontal Cut at x = ' + spinx + ' of S$_' + keyu[-1] + '$'
 
-    #    if Modepin != 0:
-    #      nprof(nbun,"z:" + keyl[2:],selgam)
-    #    else:
-
-#    scom = "z:" + keyl[2:],selgam + ' and y==0'
-#    print(scom)
-    #reakpoint()
-    npl(nfdp,"z:" + keyl[2:],selgam + ' and y==0',plopt='line')
-    #    #endif
+    if Modepin != 0 and iGenPho == 0:
+      nprof(nbun,"z:" + keyl[2:],selgam)
+    else:
+      scom = "z:" + keyl[2:],selgam + ' and y==0'
+      #    print(scom)
+      #reakpoint()
+      npl(nfdp,"z:" + keyl[2:],selgam + ' and y==0',plopt='line')
+    #endif
 
     tunit = 'N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA"
     txyz(htit + " for E$_{\\gamma}$  = " + pg5(Esel) + " eV","z [mm]",tunit)
@@ -4132,24 +4160,24 @@ def _pFdProp(key='s0'):
     if plopt == 'surf' or plopt == 'boxes' or plopt == 'inter':
       hnam = 'HpinProp_' + keyu
       hbook2(hnam,htit,NpinZprop,zmin,zmax,NpinYprop,ymin,ymax,overwrite=1)
-      #      if Modepin != 0:
-      #        nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-      #      else:
-      nproj2(nfdp,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-      #      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      else:
+        nproj2(nfdp,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      #endif
       hplave(hnam,plopt)
     elif plopt == 'scat3d':
-#      if Modepin != 0:
-#        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
-#      else:
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
+      else:
         nplot(nfdp,"z:y:"+keyl+":"+keyl,selgam)
-#      #endif
+      #endif
     else:
-#      if Modepin != 0:
-#        nplot(nbun,"z:y",selgam,keyl)
-#      else:
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y",selgam,keyl)
+      else:
         nplot(nfdp,"z:y",selgam,keyl)
-#      #endif
+      #endif
     #endif
 
     tunit = 'Sqrt(N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA)"
@@ -4193,11 +4221,11 @@ def _pFdProp(key='s0'):
         hnam = 'Hpin_S' + p
         kl = 's' + p
         hbook2(hnam,htit,NpinZ,zmin,zmax,NpinY,ymin,ymax,overwrite=1)
-        #        if Modepin != 0:
-        #          nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-        #        else:
-        nproj2(nfld,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-        #        #endif
+        if Modepin != 0 and iGenPho == 0:
+          nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+        else:
+          nproj2(nfld,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+        #endif
       #endfor
       hnam = 'Hpin_' + keyu
       if keyu == 'P1':
@@ -4206,7 +4234,7 @@ def _pFdProp(key='s0'):
       #endif
       hplave(hnam,plopt)
     elif plopt == 'scat3d':
-      if Modepin != 0:
+      if Modepin != 0 and iGenPho == 0:
         print("\n***Modepin != 0 not yet for propagated fields available ***")
         return
         nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
@@ -4235,7 +4263,7 @@ def _pFdProp(key='s0'):
   #endif key
 
   _saveplot()
-#nbun
+
 #enddef _pFdProp()
 
 def _pFdPin(key='s0'):
@@ -4261,7 +4289,8 @@ def _pFdPin(key='s0'):
   global LastPlot; LastPlot = ['FdPin',key]
   global NxZone_B, NyZone_B, KZone_B
 
-  #print("_pFdPin:",key,IEsel,Esel)
+  global Trace
+  if Trace: print("_pFdPin:",key,IEsel,Esel)
   #reakpoint()
 
   if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0 and iGenPho == 0) \
@@ -4305,6 +4334,8 @@ def _pFdPin(key='s0'):
 
   spinx = str(Dsetup['PinX'][1] / 1000) + 'm'
 
+  #reakpoint()
+
   if keyu == 'VPS0' or keyu == 'VPS1' or keyu == 'VPS2' or keyu == 'VPS3':
 
     htit = 'Vertical Profile at x = ' + spinx + ' of S$_' + keyu[-1] + '$'
@@ -4346,18 +4377,15 @@ def _pFdPin(key='s0'):
     pcut = 'p>0'
     sel = selgam + ' and ' + pcut
 
-    #print("*** Breakpoint funktioniert nur beim explitem Aufruf von _pFdPin() ***")
-    #reakpoint()
     if plopt == 'surf' or plopt == 'boxes' or plopt == 'inter':
       hnam = 'Hpin_' + keyu
       hbook2(hnam,htit,NpinZ,zmin,zmax,NpinY,ymin,ymax,overwrite=1)
-      #print("_pFdPin:",zmin,zmax)
-      nproj2(nfld,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      nproj2(nfld,"z:y",keylp,selgam,idh=hnam,ioverwrite=0)
       hplave(hnam,plopt)
     elif plopt == 'scat3d':
-      nplot(nfld,"z:y:"+keyl+":"+keyl,sel,plopt)
+      nplot(nfld,"z:y:"+keylp+":"+keylp,sel,plopt)
     else:
-      nplot(nfld,"z:y",sel,keyl,plopt)
+      nplot(nfld,"z:y",sel,keylp,plopt)
     #endif
 
     tunit = 'N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA"
@@ -4402,28 +4430,28 @@ def _pFdPin(key='s0'):
     elif keyu == 'EZI': htit = 'Distribution at x = ' + spinx + '  Ez_imag$'
 
     plopt = Vsetup_Plot[0][1][1]
-
+    #reakpoint()
     if plopt == 'surf' or plopt == 'boxes' or plopt == 'inter':
       hnam = 'Hpin_' + keyu
       hbook2(hnam,htit,NpinZ,zmin,zmax,NpinY,ymin,ymax,overwrite=1)
-      #      if Modepin != 0:
-      #        nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-      #      else:
-      nproj2(nfld,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
-      #      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      else:
+        nproj2(nfld,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
+      #endif
       hplave(hnam,plopt)
     elif plopt == 'scat3d':
-      #      if Modepin != 0:
-      #        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
-      #      else:
-      nplot(nfld,"z:y:"+keyl+":"+keyl,selgam)
-#      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
+      else:
+        nplot(nfld,"z:y:"+keyl+":"+keyl,selgam)
+      #endif
     else:
-      #      if Modepin != 0:
-      #        nplot(nbun,"z:y",selgam,keyl)
-      #      else:
-      nplot(nfld,"z:y",selgam,keyl)
-      #      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y",selgam,keyl)
+      else:
+        nplot(nfld,"z:y",selgam,keyl)
+      #endif
     #endif
 
     tunit = 'Sqrt(N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA)"
@@ -4467,7 +4495,7 @@ def _pFdPin(key='s0'):
         hnam = 'Hpin_S' + p
         kl = 's' + p
         hbook2(hnam,htit,NpinZ,zmin,zmax,NpinY,ymin,ymax,overwrite=1)
-        if Modepin != 0:
+        if Modepin != 0 and iGenPho == 0:
           nproj2(nbun,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
         else:
           nproj2(nfld,"z:y",keyl,selgam,idh=hnam,ioverwrite=0)
@@ -4480,17 +4508,17 @@ def _pFdPin(key='s0'):
       #endif
       hplave(hnam,plopt)
     elif plopt == 'scat3d':
-      #      if Modepin != 0:
-      #        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
-      #      else:
-      nplot(nfld,"z:y:"+keyl+":"+keyl,selgam)
-      #      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y:"+keyl+":"+keyl,selgam)
+      else:
+        nplot(nfld,"z:y:"+keyl+":"+keyl,selgam)
+      #endif
     else:
-      #      if Modepin != 0:
-      #        nplot(nbun,"z:y",selgam,keyl)
-      #      else:
-      nplot(nfld,"z:y",selgam,keyl)
-      #      #endif
+      if Modepin != 0 and iGenPho == 0:
+        nplot(nbun,"z:y",selgam,keyl)
+      else:
+        nplot(nfld,"z:y",selgam,keyl)
+      #endif
     #endif
 
     if keyu == 'P0': \
@@ -4505,7 +4533,7 @@ def _pFdPin(key='s0'):
   #endif key
 
   _saveplot()
-
+#nbun
 #enddef _pFdPin()
 
 def _pElecPhot(key='zy'):
@@ -4531,6 +4559,8 @@ def _pElecPhot(key='zy'):
   global MSpecPhot,Dsetup
   global LastPlot; LastPlot = ['ElecPhot',key]
 
+  global Trace
+  if Trace: print("_pElecPhot, key:",key)
   #reakpoint()
 
   MSpec.unpost()
@@ -4620,6 +4650,9 @@ def _pElec(key='zizpi'):
   global MSpec
   global LastPlot; LastPlot = ['Elec',key]
 
+  global Trace
+  if Trace: print("_pElec, key:",key)
+
   MSpec.unpost()
 
   if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0) \
@@ -4700,6 +4733,9 @@ def _pPhot(key='PhzyS0',select=''):
   global Esel,IEsel,S_Esel,S_IEsel,dE, S_IEbeam, IEbeam, EbeamList
   global EbeamMin, EbeamMax, dEbeam, nEfold, EbeamList
   global namppho,nampele
+
+  global Trace
+  if Trace: print("_pPhot, key, select:",key,select)
 
   #print("_pPhot:")
   #reakpoint()
@@ -5076,6 +5112,8 @@ def _pWigner(key='WzzZ',select=''):
   global LastPlot; LastPlot = ['Wigner',key]
   global Esel,IEsel,S_Esel,S_IEsel,dE,nwig
 
+  global Trace
+  if Trace: print("_pWigner, key:",key,select)
 #  if Modepin != 0: return
   debugbreak('_pWigner')
   #reakpoint()
@@ -5583,7 +5621,10 @@ def _pFdSpec(key='s0'):
 
 #  if Modepin != 0: return
 
-  if Calculated_Spec == False or nexist("nflx") == 0: _calc_spec()
+  global Trace
+  if Trace: print("_pFdSpec, key:",key)
+
+  if Calculated_Spec == False or nexist("nfld") == 0: _calc_spec()
   _set_plot_spec("_pFdSpec")
 
   keyu = key.upper()
@@ -5631,7 +5672,7 @@ def _pFdSpec(key='s0'):
   txyz(titp,xtit,ytit)
 
   _saveplot()
-
+#nbun
 #enddef _pFdSpec()
 
 def _pFluxSpec(key='s0'):
@@ -5653,6 +5694,9 @@ def _pFluxSpec(key='s0'):
 
 
   global LastPlot; LastPlot = ['FluxSpec',key]
+
+  global Trace
+  if Trace: print("_pFluxSpec, key:",key)
 
   if Calculated_Spec == False or nexist("nflx") == 0: _calc_spec()
   _set_plot_spec("_pFluxSpec")

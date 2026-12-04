@@ -1,4 +1,4 @@
-*CMZ :          21/11/2026  08.22.46  by  Michael Scheer
+*CMZ :          03/12/2026  21.07.02  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.28.50  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  08.56.08  by  Michael Scheer
 *CMZ :  4.02/00 16/09/2025  09.13.49  by  Michael Scheer
@@ -949,6 +949,9 @@ c                rn=rn/norm2(rn)
             call urad_phase_prop(mthreads)
 
           endif
+
+          aradprop_u=aradprop_u/nelec
+          stokesprop_u=stokesprop_u(:,:)/nelec**2
 
           stokesprope(:,:,iefold)=stokesprop_u(:,:)
 
