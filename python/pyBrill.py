@@ -6704,6 +6704,20 @@ def _closeSetUp_Plot():
 
 #def _closeSetUp_Plot(win)
 
+def get_mode3d():
+  global Dsetup
+  return Vsetup_Plot[0][1][1]
+#enddef _get_mode3d()
+
+def set_mode3d(plopt):
+  global Dsetup,Vsetup_Plot
+  Vsetup_Plot[0][1][1] = plopt
+  Dsetup['Mode3d'][1] = plopt
+#enddef _get_mode3d()
+
+getplopt3d = get_mode3d
+setplopt3d = set_mode3d
+
 def _vsetup_plot_ini():
   global SetUp_Plot, Vsetup_Plot, LastSetUp_Plot, Dsetup
 

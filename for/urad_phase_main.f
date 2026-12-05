@@ -1,4 +1,4 @@
-*CMZ :          04/12/2026  18.41.12  by  Michael Scheer
+*CMZ :          05/12/2026  12.21.29  by  Michael Scheer
 *CMZ :  4.03/00 07/10/2026  07.28.50  by  Michael Scheer
 *CMZ :  4.02/01 02/09/2026  08.56.08  by  Michael Scheer
 *CMZ :  4.02/00 16/09/2025  09.13.49  by  Michael Scheer
@@ -347,25 +347,38 @@ c        ifieldprop=0
 c      endif
       nephogam=nepho*nefold
 
-      allocate(esourpin(npinz,npiny),
-     &  esourzypine(6,npinz,npiny,nepho),
-     &  esourzypin(6,npinz,npiny,nepho,nefold),stosume(4,nepho,nefold),stosumetot(4,nepho))
+      allocate(esourpin(npinz,npiny),stat=kalloerr)
+      if (kalloerr.ne.0) then
+        stop "*** Allocation error: Too many points in pinhole ***"
+      endif
+
+      allocate(esourzypine(6,npinz,npiny,nepho),
+     &  esourzypin(6,npinz,npiny,nepho,nefold),
+     &  stosume(4,nepho,nefold),stosumetot(4,nepho),
+     &  stokese(4,nobsv*nepho,nefold),
+     &  stokesetot(4,nobsv*nepho),
+     &  stat=kalloerr)
+
+      if (kalloerr.ne.0) then
+        stop "*** Allocation error: Too many points in pinhole or photon energies ***"
+      endif
 
       esourzypin=(0.0d0,0.0d0)
 
-      allocate(esour(npinzprop,npinyprop),
-     &  esourzye(6,npinzprop,npinyprop,nepho),
-     &  esourzy(6,npinzprop,npinyprop,nepho,nefold))
-
-      esourzy=(0.0d0,0.0d0)
-      esourzye=(0.0d0,0.0d0)
-
-      allocate(
-     &  stokese(4,nobsv*nepho,nefold),stokesprope(4,npinzprop*npinyprop*nepho,nefold),
-     &  stokesetot(4,nobsv*nepho),stokespropetot(4,npinzprop*npinyprop*nepho))
+      if (ifieldprop.ne.0) then
+        allocate(esour(npinzprop,npinyprop),
+     &    esourzye(6,npinzprop,npinyprop,nepho),
+     &    stokesprope(4,npinzprop*npinyprop*nepho,nefold),
+     &    stokespropetot(4,npinzprop*npinyprop*nepho),
+     &    esourzy(6,npinzprop,npinyprop,nepho,nefold),stat=kalloerr)
+        esourzy=(0.0d0,0.0d0)
+        esourzye=(0.0d0,0.0d0)
+        if (kalloerr.ne.0) then
+          stop "*** Allocation error: Too many points in propagation plane or photon energies ***"
+        endif
+      endif
 
       allocate(powetot(nobsv),powe(nobsv,nefold))
-
       allocate(z(npinz),y(npiny),zm(npinz),ym(npiny))
 
       y(1)=ymin
@@ -462,57 +475,70 @@ c      endif
       dyprop=pinhprop/dble(max(1,npinyprop-1))/1000.0d0
       dzprop=pinwprop/dble(max(1,npinzprop-1))/1000.0d0
 
-      allocate(
-     &  obsvzprop_u(npinzprop),obsvyprop_u(npinyprop),obsvprop_u(3,nobsvprop),
-     &  aradprop_u(6,nobsvprop*nepho),stokesprop_u(4,nobsvprop*nepho))
+      if (ifieldprop.ne.0) then
+        allocate(
+     &    obsvzprop_u(npinzprop),obsvyprop_u(npinyprop),obsvprop_u(3,nobsvprop),
+     &    aradprop_u(6,nobsvprop*nepho),stokesprop_u(4,nobsvprop*nepho),stat=kalloerr)
+        if (kalloerr.ne.0) then
+          stop "*** Allocation error: Too many points in propagation plane or photon energies ***"
+        endif
+        aradprop_u=(0.0d0,0.0d0)
+        stokesprop_u=0.0d0
+      endif
 
       kallostokesprop_u=nobsvprop*nepho
       kalloobsvprop_u=nobsvprop
 
-      aradprop_u=(0.0d0,0.0d0)
-      stokesprop_u=0.0d0
-
-      allocate(zprop(npinzprop),yprop(npinyprop),
+      allocate(
      &  s(npinz,npiny),
-     &  sp(npinzprop,npinyprop),
-     &  f(max(npinz,npiny,npinzprop,npinyprop)),
-     &  fg(max(npinz,npiny,npinzprop,npinyprop)),
      &  f2d(npinz,npiny),
-     &  f2dprop(npinzprop,npinyprop),
      &  fzf(npinz,npiny),
-     &  fzfprop(npinzprop,npinyprop),
      &  aradscr(6,nobsv*nepho),stokscr(4,nobsv*nepho),
-     &  aradf(nfoldp,npinz,npiny,nepho),
-     &  aradfprop(nfoldp,npinzprop,npinyprop,nepho),
-     &  ws1(max(npinz,npiny,npinzprop,npinyprop)),ws2(max(npinz,npiny,npinzprop,npinyprop)))
+     &  aradf(nfoldp,npinz,npiny,nepho))
 
-      aradfprop=(0.0d0,0.0d0)
+      if (ifieldprop.ne.0) then
+        allocate(zprop(npinzprop),yprop(npinyprop),
+     &    sp(npinzprop,npinyprop),
+     &    f(max(npinz,npiny,npinzprop,npinyprop)),
+     &    fg(max(npinz,npiny,npinzprop,npinyprop)),
+     &    f2dprop(npinzprop,npinyprop),
+     &    fzfprop(npinzprop,npinyprop),
+     &    aradfprop(nfoldp,npinzprop,npinyprop,nepho),
+     &    ws1(max(npinz,npiny,npinzprop,npinyprop)),ws2(max(npinz,npiny,npinzprop,npinyprop)),
+     &    stat=kalloerr)
+        if (kalloerr.ne.0) then
+          stop "*** Allocation error: Too many points in propagation, observation plane or photon energies ***"
+        endif
 
-      obsvyprop_u(1)=-pinhprop/2.0d0/1000.0d0
-      yprop(1)=obsvyprop_u(1)*1000.0d0
-      do iy=2,npinyprop
-        obsvyprop_u(iy)=obsvyprop_u(iy-1)+dyprop
-        if (abs(obsvyprop_u(iy)).lt.1.0d-12) obsvyprop_u(iy)=0.0d0
-        yprop(iy)=obsvyprop_u(iy)*1000.0d0
-      enddo
+        aradfprop=(0.0d0,0.0d0)
 
-      obsvzprop_u(1)=-pinwprop/2.0d0/1000.0d0
-      zprop(1)=obsvzprop_u(1)*1000.0d0
-      do iz=2,npinzprop
-        obsvzprop_u(iz)=obsvzprop_u(iz-1)+dzprop
-        if (abs(obsvzprop_u(iz)).lt.1.0d-12) obsvzprop_u(iz)=0.0d0
-        zprop(iz)=obsvzprop_u(iz)*1000.0d0
-      enddo
-
-      iobs=0
-      do iy=1,npinyprop
-        do iz=1,npinzprop
-          iobs=iobs+1
-          obsvprop_u(1,iobs)=pinxprop/1000.0d0
-          obsvprop_u(2,iobs)=obsvyprop_u(iy)
-          obsvprop_u(3,iobs)=obsvzprop_u(iz)
+        obsvyprop_u(1)=-pinhprop/2.0d0/1000.0d0
+        yprop(1)=obsvyprop_u(1)*1000.0d0
+        do iy=2,npinyprop
+          obsvyprop_u(iy)=obsvyprop_u(iy-1)+dyprop
+          if (abs(obsvyprop_u(iy)).lt.1.0d-12) obsvyprop_u(iy)=0.0d0
+          yprop(iy)=obsvyprop_u(iy)*1000.0d0
         enddo
-      enddo
+
+        obsvzprop_u(1)=-pinwprop/2.0d0/1000.0d0
+        zprop(1)=obsvzprop_u(1)*1000.0d0
+        do iz=2,npinzprop
+          obsvzprop_u(iz)=obsvzprop_u(iz-1)+dzprop
+          if (abs(obsvzprop_u(iz)).lt.1.0d-12) obsvzprop_u(iz)=0.0d0
+          zprop(iz)=obsvzprop_u(iz)*1000.0d0
+        enddo
+
+        iobs=0
+        do iy=1,npinyprop
+          do iz=1,npinzprop
+            iobs=iobs+1
+            obsvprop_u(1,iobs)=pinxprop/1000.0d0
+            obsvprop_u(2,iobs)=obsvyprop_u(iy)
+            obsvprop_u(3,iobs)=obsvzprop_u(iz)
+          enddo
+        enddo
+
+      endif
 
       nzthewig=(max(1,nzthewig)/2)*2+1
       nythewig=(max(1,nythewig)/2)*2+1
