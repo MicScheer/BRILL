@@ -751,7 +751,7 @@ def _combomod3d(ev):
 global nsto,nflx,nfld,nbun,nfdp,nwig,nwge,Modepin
 global namppho,nampele
 global Trace
-Trace = 0
+Trace = 1
 
 def _saveplot(prefix='pyBrill_plot_'):
   global Nhead,NLast,NVarlisLast, NSelectLast,NWeightLast
@@ -3234,6 +3234,7 @@ def _spec_key_press(ev):
     #endif
 
     if ev.key == 'up' or ev.key == 'pageup' or ev.key == 'right':
+      #reakpoint()
       IEsel += 1
       if IEsel > Nepho: IEsel = 1
     elif ev.key == 'down' or ev.key == 'pagedown' or ev.key == 'left':
@@ -3502,7 +3503,22 @@ def _sel_Esel():
   SetUp_Esel.destroy()
 
   window('Select Photon Energy','')
-  if Calculated_Spec == False or nexist("nflx") == 0: _calc_spec()
+
+#  if Calculated_Spec == False or nexist("nflx") == 0: _calc_spec()
+  if Calculated_Spec == False or nexist("nfld") == 0: iDoit = 1
+  else: iDoit = 0
+
+  if iGenPho:
+    if nexist("namppho") == 0:
+      iDoit = 1
+    #endif
+  elif Modepin != 0:
+    if nexist("nbun") == 0:
+      iDoit = 1
+    #endif
+  #endif
+
+  if iDoit: _calc_spec()
 
   global Dsetup,Nepho,EphMax,EphMin,WmainMaster
 
@@ -3615,11 +3631,16 @@ def _SetUpOut_Ebeam(event,kvar):
 
   ev = LastSetUp_IEbeam[0].widget
   val = ev.get()
-  if len(val.split('.')) > 1:
-    val = float(val)
-  else:
-    val = int(val)
-  #endif
+
+  iint = 1
+  for c in val:
+    if c == 'E' or c == 'e' or c == '.':
+      val = float(val)
+      iint = 0
+      break
+    #endif
+  #endfor
+  if iint: val = int(val)
 
   if kvar == 1:
     IEbeam = int(S_IEbeam.get())
@@ -3640,11 +3661,16 @@ def _SetUpOut_Esel(event,kvar):
 
   ev = LastSetUp_Esel[0].widget
   val = ev.get()
-  if len(val.split('.')) > 1:
-    val = float(val)
-  else:
-    val = int(val)
-  #endif
+
+  iint = 1
+  for c in val:
+    if c == 'E' or c == 'e' or c == '.':
+      val = float(val)
+      iint = 0
+      break
+    #endif
+  #endfor
+  if iint: val = int(val)
 
   Nepho = int(Dsetup['Nepho'][1])
   EphMin = float(Dsetup['EphMin'][1])
@@ -3962,7 +3988,7 @@ def _pFdProp(key='s0'):
   global nfdp
 
   global Trace
-  if Trace: print("_pFdProp, key:",key)
+  if Trace: print("\n_pFdProp, key:",key)
 
   #reakpoint()
 
@@ -3973,7 +3999,7 @@ def _pFdProp(key='s0'):
   #endif
 
 
-  if Calculated_Spec == False or nexist("nfdp") == 0: iDoit = 1
+  if Calculated_Spec == False or nexist("nfld") == 0: iDoit = 1
   else: iDoit = 0
 
   if iGenPho:
@@ -3988,7 +4014,7 @@ def _pFdProp(key='s0'):
 
   if iDoit: _calc_spec()
 
-  if nexist("nfdp") == 0:
+  if nexist("nfld") == 0:
     print("*** Ntuple nfld not existing ***")
     return
 
@@ -4290,11 +4316,26 @@ def _pFdPin(key='s0'):
   global NxZone_B, NyZone_B, KZone_B
 
   global Trace
-  if Trace: print("_pFdPin:",key,IEsel,Esel)
+  if Trace: print("\n_pFdPin:",key,IEsel,Esel)
   #reakpoint()
 
-  if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0 and iGenPho == 0) \
-  or nexist("nfld") == 0: _calc_spec()
+#  if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0 and iGenPho == 0) \
+#  or nexist("nfld") == 0: _calc_spec()
+
+  if Calculated_Spec == False or nexist("nfld") == 0: iDoit = 1
+  else: iDoit = 0
+
+  if iGenPho:
+    if nexist("namppho") == 0:
+      iDoit = 1
+    #endif
+  elif Modepin != 0:
+    if nexist("nbun") == 0:
+      iDoit = 1
+    #endif
+  #endif
+
+  if iDoit: _calc_spec()
 
   s0max = nflx.s0.max()
   if np.isnan(s0max) == True: return
@@ -4322,7 +4363,8 @@ def _pFdPin(key='s0'):
   S_IEsel.set(IEsel)
   S_Esel.set(Esel)
 
-  selgam = "iegam==" + str(IEsel)
+  selwhit = 'whit > 0'
+  selgam = "iegam==" + str(IEsel) + ' and ' + selwhit
 
   #print("_pFdPin 2:",key,IEsel,Esel,selgam)
   ymin = PinY - PinH/2.
@@ -4560,7 +4602,7 @@ def _pElecPhot(key='zy'):
   global LastPlot; LastPlot = ['ElecPhot',key]
 
   global Trace
-  if Trace: print("_pElecPhot, key:",key)
+  if Trace: print("\n_pElecPhot, key:",key)
   #reakpoint()
 
   MSpec.unpost()
@@ -4651,12 +4693,27 @@ def _pElec(key='zizpi'):
   global LastPlot; LastPlot = ['Elec',key]
 
   global Trace
-  if Trace: print("_pElec, key:",key)
+  if Trace: print("\n_pElec, key:",key)
 
   MSpec.unpost()
 
-  if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0) \
-  or nexist("nfld") == 0: _calc_spec()
+#  if Calculated_Spec == False or (Modepin != 0 and nexist("nbun") == 0) \
+#  or nexist("nfld") == 0: _calc_spec()
+
+  if Calculated_Spec == False or nexist("nfld") == 0: iDoit = 1
+  else: iDoit = 0
+
+  if iGenPho:
+    if nexist("namppho") == 0:
+      iDoit = 1
+    #endif
+  else:
+    if nexist("nbun") == 0:
+      iDoit = 1
+    #endif
+  #endif
+
+  if iDoit: _calc_spec()
 
   s0max = nflx.s0.max()
   if np.isnan(s0max) == True: return
@@ -4735,7 +4792,7 @@ def _pPhot(key='PhzyS0',select=''):
   global namppho,nampele
 
   global Trace
-  if Trace: print("_pPhot, key, select:",key,select)
+  if Trace: print("\n_pPhot, key, select:",key,select)
 
   #print("_pPhot:")
   #reakpoint()
@@ -4759,6 +4816,8 @@ def _pPhot(key='PhzyS0',select=''):
 
   nzprop = int(Dsetup['NpinZprop'][1])
   nyprop = int(Dsetup['NpinYprop'][1])
+  npinyprop = nyprop
+  npinzprop = nzprop
   pinxprop = float(Dsetup['PinXprop'][1])
   pinwprop = float(Dsetup['PinWprop'][1])
   pinhprop = float(Dsetup['PinHprop'][1])
@@ -4820,6 +4879,10 @@ def _pPhot(key='PhzyS0',select=''):
 
   elif keyu == 'PHSZYS0' or keyu == 'PHSZYS1' or keyu == 'PHSZYS2' or keyu == 'PHSZYS3':
     kplane = 5
+  elif keyu == 'PHSZZPS0':
+    kplane = 51
+  elif keyu == 'PHSYYPS0':
+    kplane = 52
   elif keyu == 'PHSZS0':
     kplane = 6
   elif keyu == 'PHSYS0':
@@ -4908,7 +4971,10 @@ def _pPhot(key='PhzyS0',select=''):
 
     if not knpl:
 
-      zmax = abs(namppho.z-namppho.x*tz/1000.).max()
+      ymax = abs(namppho.y-namppho.x*namppho.ty/1000.).max()
+      ymin = -ymax
+
+      zmax = abs(namppho.z-namppho.x*namppho.tz/1000.).max()
       zmin = -zmax
 
       if npinyprop > 1:
@@ -4934,6 +5000,98 @@ def _pPhot(key='PhzyS0',select=''):
       hplot2d(hnam,plopt,tit=htit,xtit=xtit,ytit=ytit,ztit=wtit)
     else:
       npl(namppho,'z-x/1000*tz:y-x/1000*ty',sel,stok,plopt=plopt)
+      txyz(htit,xtit,ytit,' ')
+    #endif
+
+  elif kplane == 51:
+
+    nstok = keyu[-1]
+    sn = str(nstok)
+
+    hnam = 'HPhzzpS_Source' + sn
+    htit = 'S' + sn
+    stok = 's' + sn +'*g*' + str(pinw*pinh/pinwprop/pinhprop)
+
+    set_plot_params_3d()
+
+    wtit = 'N' + TeX_gamma + '/s/0.1' + ' %BW/mrad-mm/' + str(int(Curr*1000.+0.5)) + "mA"
+
+    htit = 'S' + sn + ' (' + str(Esel) + ' eV)'
+
+    if not knpl:
+
+      zmax = abs(namppho.z-namppho.x*namppho.tz/1000.).max()
+      zmin = -zmax
+
+      if npinzprop > 1:
+        dz = (zmax-zmin) / (nzprop-1)
+      else: dz = zmax - zmin
+
+      if npinzprop > 1:
+        dzp = (tzmx-tzmn) / (nzprop-1)
+      else: dzp = tzmx -tzmn
+
+      h = hbook2(hnam,htit,
+                 nzprop,zmin-dz/2.,zmax+dz/2.,
+                 nzprop,tzmn-dzp/2.,tzmx+dzp/2.,
+                 overwrite=True)
+
+      istat = nproj2(namppho,'z-x/1000*tz:tz',stok,sel,1.0,1.0,1.0,nzprop,nzprop,hnam)
+    #endif
+
+    xtit = 'z [mm]'
+    ytit = "z' [mrad]"
+
+    if knpl == 0 and  h.y.min() < h.y.max():
+      hplot2d(hnam,plopt,tit=htit,xtit=xtit,ytit=ytit,ztit=wtit)
+    else:
+      npl(namppho,'y-x/1000*ty:ty',sel,stok,plopt=plopt)
+      txyz(htit,xtit,ytit,' ')
+    #endif
+
+  elif kplane == 52:
+
+    nstok = keyu[-1]
+    sn = str(nstok)
+
+    hnam = 'HPhyypS_Source' + sn
+    htit = 'S' + sn
+    stok = 's' + sn +'*g*' + str(pinw*pinh/pinwprop/pinhprop)
+
+    set_plot_params_3d()
+
+    wtit = 'N' + TeX_gamma + '/s/0.1' + ' %BW/mrad-mm/' + str(int(Curr*1000.+0.5)) + "mA"
+
+    htit = 'S' + sn + ' (' + str(Esel) + ' eV)'
+
+    if not knpl:
+
+      ymax = abs(namppho.y-namppho.x*namppho.ty/1000.).max()
+      ymin = -ymax
+
+      if npinyprop > 1:
+        dy = (ymax-ymin) / (nyprop-1)
+      else: dy = ymax - ymin
+
+      if npinyprop > 1:
+        dyp = (tymx-tymn) / (nyprop-1)
+      else: dyp = tymx -tymn
+
+      h = hbook2(hnam,htit,
+                 nyprop,ymin-dy/2.,ymax+dy/2.,
+                 nyprop,tymn-dyp/2.,tymx+dyp/2.,
+                 overwrite=True)
+
+      istat = nproj2(namppho,'y-x/1000*ty:ty',stok,sel,1.0,1.0,1.0,nyprop,nyprop,hnam)
+    #endif
+
+    xtit = 'z [mm]'
+    ytit = "y' [mrad]"
+
+    if knpl == 0 and  h.y.min() < h.y.max():
+      hplot2d(hnam,plopt,tit=htit,xtit=xtit,ytit=ytit,ztit=wtit)
+    else:
+      npl(namppho,'y-x/1000*ty:ty',sel,stok,plopt=plopt)
       txyz(htit,xtit,ytit,' ')
     #endif
 
@@ -5113,7 +5271,7 @@ def _pWigner(key='WzzZ',select=''):
   global Esel,IEsel,S_Esel,S_IEsel,dE,nwig
 
   global Trace
-  if Trace: print("_pWigner, key:",key,select)
+  if Trace: print("\n_pWigner, key:",key,select)
 #  if Modepin != 0: return
   debugbreak('_pWigner')
   #reakpoint()
@@ -5622,7 +5780,7 @@ def _pFdSpec(key='s0'):
 #  if Modepin != 0: return
 
   global Trace
-  if Trace: print("_pFdSpec, key:",key)
+  if Trace: print("\n_pFdSpec, key:",key)
 
   if Calculated_Spec == False or nexist("nfld") == 0: _calc_spec()
   _set_plot_spec("_pFdSpec")
@@ -5639,7 +5797,9 @@ def _pFdSpec(key='s0'):
   setlinewidth(float(Vsetup_Plot[2][1][1]))
   setlinecolor(Vsetup_Plot[3][1][1])
 
+  selwhit = "g*whit > 0"
   selzy = "abs(z-" + str(PinZ) + ") < 1.0e-10 and abs(y-" + str(PinY) + ") < 1.e-10"
+  selzy += ' and ' + selwhit
 
   nEfold = int(Dsetup['nEfold'][1])
 
@@ -5656,9 +5816,9 @@ def _pFdSpec(key='s0'):
       #endif
     else:
       if Nepho > 1:
-        nprof(nfld,"egam:"+keyl)
+        nprof(nfld,"egam:"+keyl,selwhit)
       else:
-        nprof(nfld,"egam:"+keyl)
+        nprof(nfld,"egam:"+keyl,selwhit)
     #endif
     xtit="photon energy [eV]"
     ytit = 'N$_{\\gamma}$' + '/mm$^2$/s/0.1' + '%BW/' + str(int(Curr*1000)) + "mA"
@@ -5696,7 +5856,7 @@ def _pFluxSpec(key='s0'):
   global LastPlot; LastPlot = ['FluxSpec',key]
 
   global Trace
-  if Trace: print("_pFluxSpec, key:",key)
+  if Trace: print("\n_pFluxSpec, key:",key)
 
   if Calculated_Spec == False or nexist("nflx") == 0: _calc_spec()
   _set_plot_spec("_pFluxSpec")
@@ -7000,11 +7160,17 @@ def _closeSetUp_Beam():
     ev = LastSetUp_Beam[0].widget
     kvar = LastSetUp_Beam[1]
     val = ev.get()
-    if len(val.split('.')) > 1:
-      val = float(val)
-    else:
-      val = int(val)
-    #endif
+
+    iint = 1
+    for c in val:
+      if c == 'E' or c == 'e' or c == '.':
+        val = float(val)
+        iint = 0
+        break
+      #endif
+    #endfor
+    if iint: val = int(val)
+
     Vsetup_Beam[kvar][1][1] = val
     vs = Vsetup_Beam[kvar]
     Dsetup[vs[0]] = vs[1]
@@ -8115,8 +8281,8 @@ def _setup_mplotspec():
   mPlotSpec.add_cascade(label='Flux', menu=MFlux)
   if Modepin == 0:
     mPlotSpec.add_cascade(label='Central Flux-density', menu=MFd)
-  else:
-    mPlotSpec.add_cascade(label='Mean Flux-density', menu=MFd)
+  #else:
+  #  mPlotSpec.add_cascade(label='Mean Flux-density', menu=MFd)
   #endif
   mPlotSpec.add_cascade(label='Distributions in Pinhole', menu=MDist)
   if IFieldProp:
@@ -8405,13 +8571,19 @@ def _reset_mphot():
       except: pass
 
       try:
-        MPhot.delete('Profile of S0(z) in source plane')
+        MPhot.delete("S0(z,z') in source plane")
       except: pass
 
       try:
-        MPhot.delete('Profile of S0(y) in source plane')
+        MPhot.delete("S0(y,y') in source plane")
       except: pass
 
+      try:
+        MPhot.delete('Profile of S0(z) in source plane')
+      except: pass
+      try:
+        MPhot.delete('Profile of S0(y) in source plane')
+      except: pass
 
       MPhot.add_command(label='S0(z,y) in source plane', command= lambda key='PhSzyS0': _pPhot(key))
       NPhotMentries += 1
@@ -8420,6 +8592,10 @@ def _reset_mphot():
       MPhot.add_command(label='S2(z,y) in source plane', command= lambda key='PhSzyS2': _pPhot(key))
       NPhotMentries += 1
       MPhot.add_command(label='S3(z,y) in source plane', command= lambda key='PhSzyS3': _pPhot(key))
+      NPhotMentries += 1
+      MPhot.add_command(label="S0(z,z') in source plane", command= lambda key='PhSzzpS0': _pPhot(key))
+      NPhotMentries += 1
+      MPhot.add_command(label="S0(y,y') in source plane", command= lambda key='PhSyypS0': _pPhot(key))
       NPhotMentries += 1
       MPhot.add_command(label='Profile of S0(z) in source plane', command= lambda key='PhSzS0': _pPhot(key))
       NPhotMentries += 1
